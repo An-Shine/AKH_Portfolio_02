@@ -1,10 +1,173 @@
+root = true
+
+# MagicMayhem 컨벤션을 이 프로젝트에 맞게 조정한 설정이다.
+# 기존 스크립트는 컨벤션을 따르지 않으므로 모든 규칙을 suggestion(IDE 힌트)으로만 둔다.
+# 빌드 경고·커밋 검사로 올리지 않는다. 상세 원칙은 AGENTS.md를 따른다.
+# end_of_line·charset은 지정하지 않는다. 기존 파일이 CRLF·BOM 없음이라 강제하면 파일 전체 diff가 생긴다.
+
 [*.cs]
+
+# =============================================================
+# 기존 프로젝트 설정
+# =============================================================
 
 # CS0809: Obsolete member overrides non-obsolete member
 dotnet_diagnostic.CS0809.severity = none
 
 # IDE0051: Remove unused private members
-dotnet_diagnostic.IDE0051.severity = suggestion
-
-# IDE0051: Remove unused private members
 dotnet_diagnostic.IDE0051.severity = none
+
+# =============================================================
+# 서식
+# =============================================================
+
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+# Allman 중괄호: 여는 중괄호와 else/catch/finally는 새 줄에서 시작한다.
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+
+# 긴 줄은 이항 연산자 앞에서 끊는다.
+dotnet_style_operator_placement_when_wrapping = beginning_of_line
+
+# if문 중괄호 규칙(항상 사용, 한 줄 조기 return/continue/break만 생략 가능)은
+# editorconfig로 표현할 수 없어서 AGENTS.md 문서 규칙으로만 둔다.
+
+# =============================================================
+# 언어 규칙
+# =============================================================
+
+# string처럼 C# 키워드 타입 이름을 쓴다.
+dotnet_style_predefined_type_for_locals_parameters_members = true:suggestion
+dotnet_style_predefined_type_for_member_access = true:suggestion
+
+# var는 오른쪽에서 타입이 보일 때(new, 캐스트)만 쓴다.
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# new 간결 형식과 객체 초기화.
+csharp_style_implicit_object_creation_when_type_is_apparent = true:suggestion
+dotnet_style_object_initializer = true:suggestion
+dotnet_style_collection_initializer = true:suggestion
+
+# 메서드 그룹 변환.
+csharp_style_prefer_method_group_conversion = true:suggestion
+
+# using 지시문은 namespace 밖에 둔다.
+csharp_using_directive_placement = outside_namespace:suggestion
+
+# Unity가 C# 9로 컴파일하므로(Assets/csc.rsp) block-scoped namespace를 쓴다.
+csharp_style_namespace_declarations = block_scoped:suggestion
+
+# this. 생략.
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+# =============================================================
+# 이름 규칙 (모두 suggestion)
+# =============================================================
+
+dotnet_diagnostic.IDE1006.severity = suggestion
+
+# --- Symbols ---------------------------------------------------
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_symbols.interfaces.applicable_accessibilities = *
+
+dotnet_naming_symbols.type_parameters.applicable_kinds = type_parameter
+dotnet_naming_symbols.type_parameters.applicable_accessibilities = *
+
+dotnet_naming_symbols.types.applicable_kinds = namespace, class, struct, enum, delegate
+dotnet_naming_symbols.types.applicable_accessibilities = *
+
+dotnet_naming_symbols.constant_fields.applicable_kinds = field
+dotnet_naming_symbols.constant_fields.applicable_accessibilities = *
+dotnet_naming_symbols.constant_fields.required_modifiers = const
+
+dotnet_naming_symbols.local_constants.applicable_kinds = local
+dotnet_naming_symbols.local_constants.applicable_accessibilities = local
+dotnet_naming_symbols.local_constants.required_modifiers = const
+
+dotnet_naming_symbols.private_static_fields.applicable_kinds = field
+dotnet_naming_symbols.private_static_fields.applicable_accessibilities = private, internal, private_protected
+dotnet_naming_symbols.private_static_fields.required_modifiers = static
+
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private, internal, private_protected
+
+dotnet_naming_symbols.public_fields.applicable_kinds = field
+dotnet_naming_symbols.public_fields.applicable_accessibilities = public, protected, protected_internal
+
+dotnet_naming_symbols.members.applicable_kinds = property, event, method, local_function
+dotnet_naming_symbols.members.applicable_accessibilities = *
+
+dotnet_naming_symbols.parameters_and_locals.applicable_kinds = parameter, local
+dotnet_naming_symbols.parameters_and_locals.applicable_accessibilities = *
+
+# --- Styles ----------------------------------------------------
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_style.camel_case.capitalization = camel_case
+dotnet_naming_style.begins_with_i.capitalization = pascal_case
+dotnet_naming_style.begins_with_i.required_prefix = I
+dotnet_naming_style.begins_with_t.capitalization = pascal_case
+dotnet_naming_style.begins_with_t.required_prefix = T
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_style.s_camel_case.capitalization = camel_case
+dotnet_naming_style.s_camel_case.required_prefix = s_
+
+# --- Rules (구체적인 규칙이 먼저) ------------------------------
+# 인터페이스: INodeData
+dotnet_naming_rule.interfaces_begin_with_i.symbols = interfaces
+dotnet_naming_rule.interfaces_begin_with_i.style = begins_with_i
+dotnet_naming_rule.interfaces_begin_with_i.severity = suggestion
+
+# 제네릭 타입 매개변수: T, TData
+dotnet_naming_rule.type_parameters_begin_with_t.symbols = type_parameters
+dotnet_naming_rule.type_parameters_begin_with_t.style = begins_with_t
+dotnet_naming_rule.type_parameters_begin_with_t.severity = suggestion
+
+# 상수: MaxFloor
+dotnet_naming_rule.constant_fields_pascal_case.symbols = constant_fields
+dotnet_naming_rule.constant_fields_pascal_case.style = pascal_case
+dotnet_naming_rule.constant_fields_pascal_case.severity = suggestion
+
+dotnet_naming_rule.local_constants_pascal_case.symbols = local_constants
+dotnet_naming_rule.local_constants_pascal_case.style = pascal_case
+dotnet_naming_rule.local_constants_pascal_case.severity = suggestion
+
+# private static 필드: s_instance
+dotnet_naming_rule.private_static_fields_s_camel_case.symbols = private_static_fields
+dotnet_naming_rule.private_static_fields_s_camel_case.style = s_camel_case
+dotnet_naming_rule.private_static_fields_s_camel_case.severity = suggestion
+
+# private 인스턴스 필드([SerializeField] 포함): _moveSpeed
+dotnet_naming_rule.private_fields_underscore_camel_case.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore_camel_case.style = underscore_camel_case
+dotnet_naming_rule.private_fields_underscore_camel_case.severity = suggestion
+
+# public/protected 필드: IsValid
+dotnet_naming_rule.public_fields_pascal_case.symbols = public_fields
+dotnet_naming_rule.public_fields_pascal_case.style = pascal_case
+dotnet_naming_rule.public_fields_pascal_case.severity = suggestion
+
+# 타입: MapManager
+dotnet_naming_rule.types_pascal_case.symbols = types
+dotnet_naming_rule.types_pascal_case.style = pascal_case
+dotnet_naming_rule.types_pascal_case.severity = suggestion
+
+# 프로퍼티·이벤트·메서드·로컬 함수: GenerateMap
+dotnet_naming_rule.members_pascal_case.symbols = members
+dotnet_naming_rule.members_pascal_case.style = pascal_case
+dotnet_naming_rule.members_pascal_case.severity = suggestion
+
+# 매개변수·지역 변수: nodeId
+dotnet_naming_rule.parameters_and_locals_camel_case.symbols = parameters_and_locals
+dotnet_naming_rule.parameters_and_locals_camel_case.style = camel_case
+dotnet_naming_rule.parameters_and_locals_camel_case.severity = suggestion
