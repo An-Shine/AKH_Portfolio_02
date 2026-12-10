@@ -30,10 +30,13 @@ public class MapVisualizer : SceneSingleton<MapVisualizer>
     [SerializeField] private GameObject eventStagePrefab;
 
     [Header("Layout Settings")]
+    [SerializeField] private float lineEndGap = 40f; // 노드 중앙에서 선 끝까지의 거리(px)
     [SerializeField] private float xSpacing = 200f; // 노드 간 가로 간격
     [SerializeField] private float ySpacing = 150f; // 노드 간 세로(층) 간격
     [SerializeField] private float startYPosition = -3800f; // 가장 아래(1층)의 시작 Y 좌표
     [SerializeField] private float fixedContentHeight = 6000f; // 스크롤 뷰 전체 맵의 높이
+
+    [SerializeField, Range(0f, 0.5f)] private float layoutOffsetRatio = 0.25f;
 
     private Transform lineContainer;
     private Transform nodeContainer;
@@ -54,30 +57,25 @@ public class MapVisualizer : SceneSingleton<MapVisualizer>
     {
         if (MapManager.Instance == null) return;
 
-        ShowMap(MapManager.Instance.mapGrid);
+        ShowMap(MapManager.Instance.MapNodes);
     }
 
     // 맵 그리는 메인함수
-    public void ShowMap(List<List<MapNode>> mapGrid)
+    public void ShowMap(IReadOnlyList<MapNode> mapNodes)
     {
-        if (mapGrid == null || mapGrid.Count == 0 || mapGrid[0].Count == 0) return;
+        if (mapNodes == null || mapNodes.Count == 0) return;
 
         InitializeUI();
         ClearOldMap(); // 기존 맵 치우기
 
-        int mapWidth = mapGrid[0].Count;
-
-        // 1. 방(노드) 오브젝트 생성 배치
-        foreach (var row in mapGrid)
+        // 1. 생성된 방만 배치한다.
+        foreach (var node in mapNodes)
         {
-            foreach (var node in row)
-            {
-                if (node.isActive) CreateNodeObject(node, mapWidth);
-            }
+            if (node.isActive) CreateNodeObject(node);
         }
 
-        // 2. 방과 방 사이를 잇는 선 생성
-        DrawConnections(mapGrid);
+        // 2. 자식 노드를 따라 연결선을 그린다.
+        DrawConnections(mapNodes);
 
         // 3. 플레이어 아이콘 위치 초기화
         InitializePlayerParent();
@@ -150,7 +148,7 @@ public class MapVisualizer : SceneSingleton<MapVisualizer>
 
 
     /// 개별 노드 프리팹을 풀에서 꺼내거나 새로 만들어서 지정된 위치에 배치
-    private void CreateNodeObject(MapNode node, int mapWidth)
+    private void CreateNodeObject(MapNode node)
     {
         GameObject prefab = GetPrefabByNodeType(node.nodeType);
         if (prefab == null)
@@ -179,8 +177,8 @@ public class MapVisualizer : SceneSingleton<MapVisualizer>
         newObj.transform.localScale = Vector3.one;
 
         // 맵 중앙을 기준으로 x, y 픽셀 위치 계산
-        float xPos = (node.x - (mapWidth - 1) / 2.0f) * xSpacing;
-        float yPos = startYPosition + (node.y * ySpacing);
+        float xPos = ((node.x - (MapGenerator.Width - 1) / 2f) + node.layoutOffset.x * layoutOffsetRatio) * xSpacing;
+        float yPos = startYPosition + (node.y + node.layoutOffset.y * layoutOffsetRatio) * ySpacing;
         newObj.transform.localPosition = new Vector3(xPos, yPos, 0);
 
         nodeObjMap.Add(node, newObj);
@@ -209,21 +207,18 @@ public class MapVisualizer : SceneSingleton<MapVisualizer>
     }
 
     // 선 그리는 로직
-    private void DrawConnections(List<List<MapNode>> mapGrid)
+    private void DrawConnections(IReadOnlyList<MapNode> mapNodes)
     {
-        foreach (var row in mapGrid)
+        foreach (var node in mapNodes)
         {
-            foreach (var node in row)
-            {
-                if (!node.isActive || !nodeObjMap.ContainsKey(node)) continue;
-                Vector3 startPos = nodeObjMap[node].transform.localPosition;
+            if (!node.isActive || !nodeObjMap.ContainsKey(node)) continue;
+            Vector3 startPos = nodeObjMap[node].transform.localPosition;
 
-                foreach (var nextNode in node.nextNodes)
+            foreach (var nextNode in node.nextNodes)
+            {
+                if (nodeObjMap.TryGetValue(nextNode, out GameObject targetObj))
                 {
-                    if (nodeObjMap.TryGetValue(nextNode, out GameObject targetObj))
-                    {
-                        CreateLine(startPos, targetObj.transform.localPosition, node.y);
-                    }
+                    CreateLine(startPos, targetObj.transform.localPosition, node.y);
                 }
             }
         }
@@ -232,6 +227,10 @@ public class MapVisualizer : SceneSingleton<MapVisualizer>
     // 두 지점(A, B)의 거리와 각도를 계산하여 선 이미지(UI)를 늘리고 회전
     private void CreateLine(Vector3 startPos, Vector3 endPos, int floorIndex)
     {
+        Vector3 dir = endPos - startPos;
+        float distance = dir.magnitude - lineEndGap * 2f;
+        if (distance <= 0f) return;
+
         // 선도 마찬가지로 창고(Pool)에 남은 게 있다면 꺼내옴
         GameObject line = linePool.Count > 0 ? linePool.Dequeue() : Instantiate(linePrefab, lineContainer);
         line.transform.SetParent(lineContainer, false);
@@ -242,10 +241,8 @@ public class MapVisualizer : SceneSingleton<MapVisualizer>
 
         RectTransform rect = line.GetComponent<RectTransform>();
         rect.pivot = new Vector2(0f, 0.5f); // 회전 기준점을 선의 왼쪽 끝으로 설정
-        rect.localPosition = startPos;
+        rect.localPosition = startPos + dir.normalized * lineEndGap;
 
-        Vector3 dir = endPos - startPos;
-        float distance = dir.magnitude; // 거리
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg; // 각도
 
         // Z축을 돌려 각도를 맞추고 길이를 늘림
